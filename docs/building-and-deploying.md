@@ -9,7 +9,7 @@ architecture split is unchanged.
 
 ```sh
 ./build.sh
-python3 scripts/test_vphone_package.py out/dev.idroid.ext.appleauth_0.4.3+vphone2_iphoneos-arm64.deb
+python3 scripts/test_vphone_package.py out/dev.idroid.ext.appleauth_0.4.3+vphone3_iphoneos-arm64.deb
 ```
 
 `build.sh` runs the package check automatically. The check reads the resulting
@@ -19,8 +19,8 @@ maintainer scripts, daemon paths, and the root-owned temporary directory.
 Install the resulting file through Irisin on the existing guest:
 
 ```sh
-vphone-launchpad-cli guest push MACHINE out/dev.idroid.ext.appleauth_0.4.3+vphone2_iphoneos-arm64.deb /var/mobile/Downloads/
-vphone-launchpad-cli guest rpc MACHINE apps.open_url '{"bundle_id":"wiki.qaq.irisin","url":"file:///private/var/mobile/Downloads/dev.idroid.ext.appleauth_0.4.3+vphone2_iphoneos-arm64.deb"}'
+vphone-launchpad-cli guest push MACHINE out/dev.idroid.ext.appleauth_0.4.3+vphone3_iphoneos-arm64.deb /var/mobile/Downloads/
+vphone-launchpad-cli guest rpc MACHINE apps.open_url '{"bundle_id":"wiki.qaq.irisin","url":"file:///private/var/mobile/Downloads/dev.idroid.ext.appleauth_0.4.3+vphone3_iphoneos-arm64.deb"}'
 ```
 
 Confirm installation in Irisin, then restart the guest to reload Settings and

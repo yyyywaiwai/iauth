@@ -8,6 +8,9 @@ for upstream reference. Do not overwrite ElleKit's loader. Startup resource
 management is shared in `src/daemon_runtime.h`, and `scripts/test_vphone_package.py`
 checks the real built archive. `idroid-auth-selftest --health-only` prints status
 codes only; never publish the original selftest's response bodies or guest logs.
+Settings is intentionally excluded from AuthCompat's filter to preserve its
+native authentication path. `--native-auth-check` is a status-only call to the
+existing native AuthKit API, not to the local compatibility servers.
 
 ## Non-Negotiable Invariants
 

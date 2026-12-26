@@ -63,15 +63,42 @@ static BOOL health_get(NSString *urlStr) {
   return finished && ok;
 }
 
+static int native_auth_check(void) {
+  fprintf(stdout, "[native-auth] uid=%u\n", getuid());
+  fflush(stdout);
+  if (!dlopen("/System/Library/PrivateFrameworks/AuthKit.framework/AuthKit", RTLD_NOW)) {
+    fprintf(stderr, "[native-auth] AuthKit unavailable\n");
+    return 1;
+  }
+  Class cls = NSClassFromString(@"AKAnisetteProvisioningController");
+  if (![cls instancesRespondToSelector:@selector(anisetteDataWithError:)]) {
+    fprintf(stderr, "[native-auth] provisioning controller unavailable\n");
+    return 1;
+  }
+  NSError *error = nil;
+  id data = [[[cls alloc] init] anisetteDataWithError:&error];
+  BOOL ok = data != nil && error == nil;
+  fprintf(stdout, "[native-auth] data=%s\n", data ? "available" : "unavailable");
+  for (unsigned depth = 0; error && depth < 8; ++depth) {
+    fprintf(stdout, "[native-auth] domain=%s code=%ld\n", error.domain.UTF8String, (long)error.code);
+    id underlying = error.userInfo[NSUnderlyingErrorKey];
+    error = [underlying isKindOfClass:[NSError class]] ? underlying : nil;
+  }
+  return ok ? 0 : 1;
+}
+
 int main(int argc, char **argv) {
   @autoreleasepool {
+    if (argc == 2 && strcmp(argv[1], "--native-auth-check") == 0) {
+      return native_auth_check();
+    }
     if (argc == 2 && strcmp(argv[1], "--health-only") == 0) {
       BOOL anisette = health_get(@"http://127.0.0.1:6969/health");
       BOOL nac = health_get(@"http://127.0.0.1:19836/health");
       return anisette && nac ? 0 : 1;
     }
     if (argc != 1) {
-      fprintf(stderr, "usage: %s [--health-only]\n", argv[0]);
+      fprintf(stderr, "usage: %s [--health-only|--native-auth-check]\n", argv[0]);
       return 64;
     }
     FILE *fp = fopen("/var/jb/tmp/auth-selftest.log", "a");

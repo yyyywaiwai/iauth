@@ -6,7 +6,6 @@
 	<dict>
 		<key>Bundles</key>
 		<array>
-			<string>com.apple.Preferences</string>
 			<string>com.apple.AppStore</string>
 			<string>com.apple.weather</string>
 			<string>com.apple.stocks</string>
@@ -15,7 +14,6 @@
 		</array>
 		<key>Executables</key>
 		<array>
-			<string>Preferences</string>
 			<string>AppStore</string>
 			<string>Weather</string>
 			<string>Stocks</string>

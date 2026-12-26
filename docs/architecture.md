@@ -7,6 +7,7 @@ This document describes the runtime architecture, installed components, reposito
 the upstream diagram below are not built or packaged by this fork. AuthCompat's
 library/filter and the two daemons retain their paths; startup task-memory
 budgets and service lifecycle are described in [runtime diagnostics](daemons-and-runtime.md#vphone-process-limits-and-health-checks).
+Settings is excluded from that filter and uses the native authentication path.
 
 ## Runtime Architecture
 

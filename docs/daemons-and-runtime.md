@@ -23,6 +23,15 @@ HTTP 200 verifies daemon responsiveness, not a completed Apple Account login.
 The original no-argument selftest below remains an upstream diagnostic; its
 output should not be published because it includes response bodies.
 
+`idroid-auth-selftest --native-auth-check` calls the unchanged native
+`AKAnisetteProvisioningController` API. It reports the caller UID, whether data
+was returned, and at most eight underlying NSError domain/code pairs. It never
+prints the returned data or error descriptions, and exits nonzero if data is
+unavailable or an error is returned. No local compatibility endpoint is called
+by this mode. Availability is a prerequisite check, not a completed account login.
+See [native sign-in diagnostics](native-signin.md) for the standard `adid` service
+and the measured vphone limitation.
+
 ## `idroid-anisetted` HTTP API (`127.0.0.1:6969`)
 
 | Method & Path | Purpose |

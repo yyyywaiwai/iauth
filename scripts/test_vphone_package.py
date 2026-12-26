@@ -82,7 +82,11 @@ def main():
                 assert members[parent].isdir()
 
         name = "var/jb/usr/lib/TweakInject/AuthCompat.plist"
-        assert archive.extractfile(members[name]).read() == (root / "pkg" / name).read_bytes()
+        payload = archive.extractfile(members[name]).read()
+        assert payload == (root / "pkg" / name).read_bytes()
+        filters = plistlib.loads(payload)["Filter"]
+        assert "com.apple.Preferences" not in filters["Bundles"]
+        assert "Preferences" not in filters["Executables"]
 
     control_name = next(name for name in ar if name.startswith("control.tar"))
     with tarfile.open(fileobj=io.BytesIO(ar[control_name]), mode="r:*") as archive:
