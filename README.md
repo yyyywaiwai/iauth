@@ -35,6 +35,9 @@ Restoring that original service changed the native API failure from underlying
 ADI error `-45017` to `-43004`, but did not make sign-in succeed. Normal HTTPS
 certificate verification succeeded for three Apple endpoints, and the guest
 clock differed from the host's launch timestamp by one second.
+After a full guest reboot, adid and the Settings-native filter persisted, but
+the native check still failed with ADI `-43004`. The shipped vphone 3.4.6 host
+uses its Hypervisor/OpenSEP backend, not Virtualization.framework's macOS VM path.
 
 vphone itself documents Apple Account sign-in as unavailable, and its maintainer
 identifies unresolved SEP issues. See the measured prerequisites and references

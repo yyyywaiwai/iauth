@@ -62,6 +62,40 @@ also still failed. Its error capture additionally included ADI `-45059` and
 
 ## Remaining platform limitation
 
+### Reboot validation of 0.4.3+vphone3
+
+A full guest reboot changed the boot session and retained the installed package
+and Settings-native filter. Native adid remained enabled, loaded, and running;
+the trimmed profile had not disabled it again. Both companion daemons retained
+their effective 64/256 MiB limits and returned HTTP 200 after startup.
+
+The installed status-only native check, run as mobile UID 501 after the reboot,
+still returned no data with `AKAnisetteError -8004` and underlying ADI `-43004`
+(exit 1). The health check exited 0; unknown arguments exited 64 without running
+the old full diagnostic. These checks do not establish successful sign-in.
+
+### Actual host backend and SEP wiring
+
+The shipped 3.4.6 runtime is a
+[Hypervisor.framework / libvphone_hv.a session](https://github.com/Lakr233/vphone-cli/blob/97ab31508c0459eac1fa8fc67902be8fda889954/VPhoneExecutable/VPhoneVirtualization/UI/VirtualMachine/VPhoneVirtualMachine.swift#L6-L14),
+not a VZMacPlatformConfiguration-based implementation. The live VM host process
+ran in the GUI user's context, not the separate privileged helper's root context.
+Public VZ/macOS configuration examples therefore do not identify a missing
+configuration property in this backend.
+
+The backend explicitly passes
+[NVRAM, SEP ROM, and SEP storage paths](https://github.com/Lakr233/vphone-cli/blob/97ab31508c0459eac1fa8fc67902be8fda889954/VPhoneExecutable/VPhoneVirtualization/UI/VirtualMachine/VPhoneHypervisorBackend.swift#L165-L219).
+The existing NVRAM and SEP storage were regular files, readable/writable by the
+VM user and open in the running host processes. Only metadata and open-file
+names were inspected, not their contents. No missing-path or access-denied
+failure was demonstrated.
+
+The bundled [OpenSEP component](https://github.com/Lakr233/vphone-cli/blob/97ab31508c0459eac1fa8fc67902be8fda889954/VPhoneExecutable/VPhoneVirtualization/Resources/OpenSEP/README.md)
+is the compatible SEP boot ROM used by this release. Its presence and ordinary
+storage wiring do not establish support for Apple Account device authentication.
+The source includes adoption of 2.x ROM settings, so an older bootChainBundle
+value alone is not evidence of a broken storage/ROM configuration.
+
 The shipped vphone build explicitly says Apple Account sign-in is unavailable
 regardless of using a template, and its
 [New Machine configuration](https://github.com/Lakr233/vphone-cli/blob/97ab31508c0459eac1fa8fc67902be8fda889954/VPhoneLaunchpad/VPhoneLaunchpad/Machines/VPhoneLaunchpadTemplates.swift#L47-L54)
@@ -72,7 +106,7 @@ identifies unresolved SEP issues.
 Apple's public
 [VM iCloud support documentation](https://developer.apple.com/documentation/virtualization/using-icloud-with-macos-virtual-machines)
 describes supported macOS VMs and framework-provided identities. It does not
-establish that an iPadOS/PCC guest meets those requirements. Do not treat a
+establish that this Hypervisor-backed iPadOS/PCC guest meets those requirements. Do not treat a
 fresh VM, an older VM's OS upgrade, or a changed identifier as a proven fix.
 
 The adid repair removes one configuration problem, but does not complete the
