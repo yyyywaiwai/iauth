@@ -73,6 +73,8 @@ The installed status-only native check, run as mobile UID 501 after the reboot,
 still returned no data with `AKAnisetteError -8004` and underlying ADI `-43004`
 (exit 1). The health check exited 0; unknown arguments exited 64 without running
 the old full diagnostic. These checks do not establish successful sign-in.
+The user then retried the stock Settings flow after this reboot and reported
+the same unknown-error dialog.
 
 ### Actual host backend and SEP wiring
 
@@ -93,8 +95,16 @@ failure was demonstrated.
 The bundled [OpenSEP component](https://github.com/Lakr233/vphone-cli/blob/97ab31508c0459eac1fa8fc67902be8fda889954/VPhoneExecutable/VPhoneVirtualization/Resources/OpenSEP/README.md)
 is the compatible SEP boot ROM used by this release. Its presence and ordinary
 storage wiring do not establish support for Apple Account device authentication.
+Both the bundled and per-machine OpenSEP images matched the published pinned
+digest. This checks the public ROM artifact, not SEP storage or device identity.
 The source includes adoption of 2.x ROM settings, so an older bootChainBundle
 value alone is not evidence of a broken storage/ROM configuration.
+
+The bounded VM log contained KeyStore operation errors whose public IOReturn
+values correspond to BadArgument and UnsupportedMode. Their relationship to the
+ADI failure was not established. The managed-VM API does not expose SEP-ready
+state, and the inspected log did not provide worker health markers. Neither log
+silence nor these errors justify an authentication, key, or mode substitution.
 
 The shipped vphone build explicitly says Apple Account sign-in is unavailable
 regardless of using a template, and its
