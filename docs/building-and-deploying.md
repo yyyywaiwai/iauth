@@ -1,5 +1,44 @@
 # Building & Deploying
 
+## vphone fork
+
+This fork builds for an existing **rootless `/var/jb` vphone guest with ElleKit**.
+The upstream iDroid loader is not compiled or packaged: ElleKit remains the sole
+owner of `/var/jb/usr/lib/TweakInject.dylib`. The remaining build and dependency
+architecture split is unchanged.
+
+```sh
+./build.sh
+python3 scripts/test_vphone_package.py out/dev.idroid.ext.appleauth_0.4.3+vphone2_iphoneos-arm64.deb
+```
+
+`build.sh` runs the package check automatically. The check reads the resulting
+archive, including dependency metadata, executable modes, root ownership,
+maintainer scripts, daemon paths, and the root-owned temporary directory.
+
+Install the resulting file through Irisin on the existing guest:
+
+```sh
+vphone-launchpad-cli guest push MACHINE out/dev.idroid.ext.appleauth_0.4.3+vphone2_iphoneos-arm64.deb /var/mobile/Downloads/
+vphone-launchpad-cli guest rpc MACHINE apps.open_url '{"bundle_id":"wiki.qaq.irisin","url":"file:///private/var/mobile/Downloads/dev.idroid.ext.appleauth_0.4.3+vphone2_iphoneos-arm64.deb"}'
+```
+
+Confirm installation in Irisin, then restart the guest to reload Settings and
+the account services. Do not replace ElleKit, reinstall the bootstrap, or erase
+`/var/jb/var/db/idroid-auth`: upgrades preserve the existing identity and profiles.
+The maintainer scripts reload the two package services after an install/upgrade
+and unload them before removal/upgrade. vphoned loads their persistent plists on
+subsequent guest boots.
+
+For the host-side memory policy self-check:
+
+```sh
+xcrun --sdk macosx clang++ -std=c++20 -Wall -Wextra -Werror scripts/test_daemon_runtime.cpp -o /tmp/iauth-runtime-test
+/tmp/iauth-runtime-test
+```
+
+The Android deployment instructions below describe upstream iDroid, not vphone.
+
 ## Prerequisites
 
 - macOS with Xcode iOS SDK (`xcrun --sdk iphoneos --show-sdk-path`, targeting `iOS 27.0+`)
@@ -40,10 +79,10 @@ What `./build.sh` does:
 1. Reads `Version:` from `DEBIAN/control` (single source of truth, passed as `-DIDROID_PKG_VERSION`).
 2. Calls `./build_deps.sh` if static libraries are not yet cached.
 3. Compiles and ad-hoc signs (`codesign -f -s -`):
-   - `idroid-anisetted`, `TweakInject.dylib`, `AuthCompat.dylib`, `idroid-auth-selftest` (with `selftest.entitlements`) as `arm64e`
+   - `idroid-anisetted`, `AuthCompat.dylib`, `idroid-auth-selftest` (with `selftest.entitlements`) as `arm64e`
    - `idroid-nacd` as pure `arm64` non-PAC
-4. Copies static plists from `pkg/var/` and validates them with `plutil -lint`.
-5. Packs `out/dev.idroid.ext.appleauth_<Version>_iphoneos-arm64.deb`.
+4. Copies static plists from `pkg/var/`, validates them with `plutil -lint`, and includes the root-owned temporary directory and lifecycle scripts.
+5. Packs `out/dev.idroid.ext.appleauth_<Version>_iphoneos-arm64.deb` and runs its archive-level checks.
 
 ## Deploying to an Android Device (`./deploy.sh`)
 

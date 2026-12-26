@@ -5,6 +5,7 @@
 // MbedTLS 3.6.2 and uses native NSURLSession for HTTPS transport to Apple.
 
 #import <Foundation/Foundation.h>
+#include "daemon_runtime.h"
 
 #include <apple_auth/core.hpp>
 #include <apple_auth/store_core.hpp>
@@ -1406,6 +1407,9 @@ int main(int argc, char** argv) {
     log_open();
     logf("START  idroid-anisetted v%s pid=%d apple-auth=%s state=%s port=%u",
          IDROID_PKG_VERSION, getpid(), apple_auth::version(), state_dir.c_str(), port);
+    if (idroid_set_memory_limit_mb(64) != 0) {
+      logf("WARN   setting 64 MiB task memory limit failed errno=%d", errno);
+    }
 
     AuthState state(state_dir);
     state.init();

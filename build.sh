@@ -27,7 +27,7 @@ DEB="$OUT/dev.idroid.ext.appleauth_${VERSION}_iphoneos-arm64.deb"
 "$DIR/build_deps.sh"
 
 rm -rf "$OUT"
-mkdir -p "$STAGE/var/jb/usr/libexec" "$STAGE/var/jb/usr/lib/TweakInject" "$CTRL"
+mkdir -p "$STAGE/var/jb/usr/libexec" "$STAGE/var/jb/usr/lib/TweakInject" "$STAGE/var/jb/tmp" "$CTRL"
 
 echo "==> Compiling idroid-anisetted (v$VERSION, ios$IOS_MIN_VER)..."
 xcrun -sdk iphoneos clang++ \
@@ -59,16 +59,6 @@ xcrun -sdk iphoneos clang++ \
   -o "$STAGE/var/jb/usr/libexec/idroid-nacd"
 codesign -f -s - "$STAGE/var/jb/usr/libexec/idroid-nacd"
 
-echo "==> Compiling TweakInject.dylib..."
-xcrun -sdk iphoneos clang++ \
-  -arch arm64e -miphoneos-version-min="$IOS_MIN_VER" -isysroot "$SDK" \
-  -dynamiclib -std=c++20 -O2 -Wall -Wextra \
-  -install_name /var/jb/usr/lib/TweakInject.dylib \
-  -framework CoreFoundation -framework Security \
-  "$DIR/src/tweak_inject.mm" \
-  -o "$STAGE/var/jb/usr/lib/TweakInject.dylib"
-codesign -f -s - "$STAGE/var/jb/usr/lib/TweakInject.dylib"
-
 echo "==> Compiling AuthCompat.dylib (v$VERSION)..."
 xcrun -sdk iphoneos clang++ \
   -arch arm64e -miphoneos-version-min="$IOS_MIN_VER" -isysroot "$SDK" \
@@ -98,7 +88,6 @@ chmod 0755 \
   "$STAGE/var/jb/usr/libexec/idroid-anisetted" \
   "$STAGE/var/jb/usr/libexec/idroid-nacd" \
   "$STAGE/var/jb/usr/libexec/idroid-auth-selftest" \
-  "$STAGE/var/jb/usr/lib/TweakInject.dylib" \
   "$STAGE/var/jb/usr/lib/TweakInject/AuthCompat.dylib"
 
 plutil -lint \
@@ -108,6 +97,8 @@ plutil -lint \
 
 cp "$DIR/DEBIAN/control" "$CTRL/control"
 chmod 0644 "$CTRL/control"
+cp "$DIR/DEBIAN/postinst" "$DIR/DEBIAN/prerm" "$CTRL/"
+chmod 0755 "$CTRL/postinst" "$CTRL/prerm"
 
 COPYFILE_DISABLE=1 tar --format=ustar --no-xattrs --uid=0 --gid=0 --uname=root --gname=wheel \
   -czf "$OUT/control.tar.gz" -C "$CTRL" .
@@ -144,3 +135,5 @@ with open(deb_path, "wb") as f:
             f.write(b"\n")
 print("Built:", deb_path, os.path.getsize(deb_path), "bytes")
 PY
+
+python3 -B "$DIR/scripts/test_vphone_package.py" "$DEB"

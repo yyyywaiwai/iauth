@@ -1,0 +1,14 @@
+#!/var/jb/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+export PATH=/var/jb/usr/bin:/var/jb/bin:/usr/bin:/bin
+
+if [ "$1" = configure ]; then
+  mkdir -p /var/jb/tmp
+  chmod 0755 /var/jb/tmp
+  for name in anisetted nacd; do
+    plist="/var/jb/Library/LaunchDaemons/dev.idroid.ext.$name.plist"
+    /var/jb/bin/launchctl unload "$plist" 2>/dev/null || true
+    /var/jb/bin/launchctl load "$plist"
+  done
+fi

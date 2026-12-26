@@ -82,6 +82,12 @@ jobs:
             build/deps
           key: deps-${{ runner.os }}-${{ runner.arch }}-ios${{ steps.xcode.outputs.sdk_ver }}-${{ hashFiles('fetch_deps.sh', 'build_deps.sh', 'patches/**') }}
 
+      - name: Test daemon memory-limit syscall contract
+        run: |
+          xcrun --sdk macosx clang++ -std=c++20 -Wall -Wextra -Werror \
+            scripts/test_daemon_runtime.cpp -o "$RUNNER_TEMP/test_daemon_runtime"
+          "$RUNNER_TEMP/test_daemon_runtime"
+
       - name: Build .deb package
         run: ./build.sh
 
@@ -100,7 +106,6 @@ jobs:
           }
           check_arch "$STAGE/usr/libexec/idroid-nacd" "arm64"
           check_arch "$STAGE/usr/libexec/idroid-anisetted" "arm64e"
-          check_arch "$STAGE/usr/lib/TweakInject.dylib" "arm64e"
           check_arch "$STAGE/usr/lib/TweakInject/AuthCompat.dylib" "arm64e"
           check_arch "$STAGE/usr/libexec/idroid-auth-selftest" "arm64e"
 

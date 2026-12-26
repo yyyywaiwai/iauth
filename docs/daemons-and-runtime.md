@@ -2,6 +2,27 @@
 
 `AuthCompat.dylib` talks to both local daemons over plain POSIX sockets so `NSURLSession` hooks never re-enter.
 
+## vphone process limits and health checks
+
+vphone's native iOS memory accounting applies a small default limit to unknown
+LaunchDaemons. On the tested iPadOS 27.0.1 guest, `idroid-nacd` repeatedly exited
+with `JETSAM_REASON_MEMORY_PERPROCESSLIMIT`; the kernel reported an 18 MiB limit.
+Per-job `JetsamProperties` in its launchd plist did not change that limit.
+
+The daemons now request bounded, process-local active/inactive task limits at
+startup through XNU's `memorystatus_control`: 64 MiB for `idroid-anisetted`,
+256 MiB for `idroid-nacd`. Failure is logged with errno; system-wide jetsam policy,
+host settings, other processes, and authentication implementations are unchanged.
+The effective kernel limit can differ on guests with a memory-limit multiplier;
+use `memory.jetsam` to verify the actual value.
+
+`idroid-auth-selftest --health-only` checks both loopback `/health` endpoints,
+prints only HTTP status and network error codes, and exits nonzero on failure.
+It does not log response bodies, invoke sign-in, or provision account state.
+HTTP 200 verifies daemon responsiveness, not a completed Apple Account login.
+The original no-argument selftest below remains an upstream diagnostic; its
+output should not be published because it includes response bodies.
+
 ## `idroid-anisetted` HTTP API (`127.0.0.1:6969`)
 
 | Method & Path | Purpose |

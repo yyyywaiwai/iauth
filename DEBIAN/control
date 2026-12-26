@@ -1,13 +1,13 @@
 Package: dev.idroid.ext.appleauth
-Name: iDroid Apple Auth
-Version: 0.4.3
+Name: Apple Auth for vphone
+Version: 0.4.3+vphone2
 Architecture: iphoneos-arm64
+Depends: ellekit
 Maintainer: weishu <twsxtd@gmail.com>
 Author: weishu
 Section: System
-Homepage: https://github.com/tiann/iauth
-SileoDepiction: https://iauth.cc/depiction/dev.idroid.ext.appleauth.json
-Description: Standalone Apple Account, iCloud & App Store compatibility for iDroid.
+Homepage: https://github.com/yyyywaiwai/iauth
+Description: Apple Account, iCloud & App Store compatibility for rootless vphone.
  Provides local Anisette/KBSYNC/SAP-200 daemon (idroid-anisetted), on-device
  Absinthe/NAC daemon (idroid-nacd using Unicorn ARM64 + on-demand macOS 27
  AppleAccount extraction, zero Apple binaries bundled), and AuthKit/iCloud/

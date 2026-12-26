@@ -66,7 +66,7 @@ if [ ! -f "$BUILD/lib/libmbedcrypto.a" ] || [ ! -f "$BUILD/lib/libmbedx509.a" ];
     fi
   done
   if [ -s "$LIST" ]; then
-    xargs -P "$JOBS" -I{} sh -c '
+    xargs -S 4096 -P "$JOBS" -I{} sh -c '
       src="${1%|*}"; obj="${1#*|}"
       '"$CC"' '"$CFLAGS"' -c "$src" -o "$obj"
     ' _ {} < "$LIST"
@@ -117,7 +117,7 @@ if [ ! -f "$BUILD/lib/libapple_auth.a" ]; then
     fi
   done
   if [ -s "$ALIST" ]; then
-    xargs -P "$JOBS" -I{} sh -c '
+    xargs -S 4096 -P "$JOBS" -I{} sh -c '
       src="${1%|*}"; obj="${1#*|}"
       '"$CXX"' '"$CXXFLAGS"' -c "$src" -o "$obj"
     ' _ {} < "$ALIST"
@@ -344,7 +344,7 @@ if [ ! -f "$BUILD/lib/libipa_nac_ios.a" ]; then
     fi
   done
   if [ -s "$ILIST" ]; then
-    xargs -P "$JOBS" -I{} sh -c '
+    xargs -S 4096 -P "$JOBS" -I{} sh -c '
       src="${1%|*}"; obj="${1#*|}"
       '"$CXX"' '"$IPA_CXXFLAGS"' -c "$src" -o "$obj"
     ' _ {} < "$ILIST"

@@ -2,6 +2,12 @@
 
 This document describes the runtime architecture, installed components, repository layout, and third-party dependency hygiene of `dev.idroid.ext.appleauth`.
 
+**vphone fork:** ElleKit is the existing process injector and owns
+`/var/jb/usr/lib/TweakInject.dylib`. The custom loader/interpositions shown in
+the upstream diagram below are not built or packaged by this fork. AuthCompat's
+library/filter and the two daemons retain their paths; startup task-memory
+budgets and service lifecycle are described in [runtime diagnostics](daemons-and-runtime.md#vphone-process-limits-and-health-checks).
+
 ## Runtime Architecture
 
 ```mermaid
@@ -37,7 +43,7 @@ flowchart LR
 | `/var/jb/Library/LaunchDaemons/dev.idroid.ext.anisetted.plist` | `pkg/var/jb/Library/LaunchDaemons/...` | — | Rootless LaunchDaemon (`RunAtLoad`, `KeepAlive`) launching `idroid-anisetted --port 6969 --state-dir /var/jb/var/db/idroid-auth`. |
 | `/var/jb/usr/libexec/idroid-nacd` | `src/idroid_nacd.mm` | `arm64` (non-PAC) | Standalone on-device Absinthe/NAC daemon (`127.0.0.1:19836`, pure `arm64` non-PAC for Unicorn ARM64 W^X JIT). Extracts & SHA-256-verifies macOS 27.0.1 (`26A434`) `AppleAccount` on demand from Apple's official restore archive via `WindySha/iOSStore` (`NSURLSession` Range client), runs `setup.icloud.com/setup/qualify/{cert,session}` with a deterministic synthetic Mac identity (`IOPower:/` omitted -> bitmask `0x03`), and serves `X-MMe-Nas-Qualify` signatures for iCloud login. |
 | `/var/jb/Library/LaunchDaemons/dev.idroid.ext.nacd.plist` | `pkg/var/jb/Library/LaunchDaemons/...` | — | Rootless LaunchDaemon (`RunAtLoad`, `KeepAlive`) launching `idroid-nacd --port 19836 --state-dir /var/jb/var/db/idroid-auth`. |
-| `/var/jb/usr/lib/TweakInject.dylib` | `src/tweak_inject.mm` | `arm64e` | Minimal rootless loader (filters `/var/jb/usr/lib/TweakInject/*.plist`) + process-scoped `DYLD_INTERPOSE` for Keychain `akpu/SecAccessControl -> cku` remap and FairPlay IPC short-circuit. |
+| `/var/jb/usr/lib/TweakInject.dylib` | ElleKit package | — | Existing vphone injector; not owned or packaged by this fork. `src/tweak_inject.mm` is retained as upstream reference only. |
 | `/var/jb/usr/lib/TweakInject/AuthCompat.dylib` | `src/auth_compat.mm` | `arm64e` | Process-scoped ObjC hooks for AuthKit, AppleAccount, Keychain/CDP, MobileActivation, Storefront, AMS, Mescal, KBSYNC, purchase, and download compatibility. |
 | `/var/jb/usr/lib/TweakInject/AuthCompat.plist` | `pkg/var/jb/usr/lib/TweakInject/...` | — | Bundle/executable allowlist controlling which processes load `AuthCompat.dylib`. |
 | `/var/jb/usr/libexec/idroid-auth-selftest` | `src/selftest.m` | `arm64e` | On-device smoke test checking `127.0.0.1:6969` endpoints and `AKAnisetteProvisioningController`. |

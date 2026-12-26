@@ -5,6 +5,7 @@
 #import <Foundation/Foundation.h>
 #include <dlfcn.h>
 #include <stdio.h>
+#include <string.h>
 
 @interface AKAnisetteProvisioningController : NSObject
 - (id)anisetteDataWithError:(NSError **)error;
@@ -39,8 +40,40 @@ static void sync_post_sap(FILE *fp) {
   dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, 25 * NSEC_PER_SEC));
 }
 
-int main(void) {
+static BOOL health_get(NSString *urlStr) {
+  dispatch_semaphore_t sem = dispatch_semaphore_create(0);
+  __block BOOL ok = NO;
+  NSURLSessionConfiguration *config = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+  config.timeoutIntervalForRequest = 4;
+  config.timeoutIntervalForResource = 5;
+  NSURLSession *session = [NSURLSession sessionWithConfiguration:config];
+  NSURLSessionDataTask *task = [session dataTaskWithURL:[NSURL URLWithString:urlStr]
+      completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+    (void)data;
+    long status = [response isKindOfClass:[NSHTTPURLResponse class]]
+        ? (long)[(NSHTTPURLResponse *)response statusCode] : 0;
+    ok = !error && status == 200;
+    fprintf(stdout, "[health] %s HTTP=%ld error=%ld\n", urlStr.UTF8String, status, (long)error.code);
+    dispatch_semaphore_signal(sem);
+  }];
+  [task resume];
+  BOOL finished = dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, 6 * NSEC_PER_SEC)) == 0;
+  [task cancel];
+  [session invalidateAndCancel];
+  return finished && ok;
+}
+
+int main(int argc, char **argv) {
   @autoreleasepool {
+    if (argc == 2 && strcmp(argv[1], "--health-only") == 0) {
+      BOOL anisette = health_get(@"http://127.0.0.1:6969/health");
+      BOOL nac = health_get(@"http://127.0.0.1:19836/health");
+      return anisette && nac ? 0 : 1;
+    }
+    if (argc != 1) {
+      fprintf(stderr, "usage: %s [--health-only]\n", argv[0]);
+      return 64;
+    }
     FILE *fp = fopen("/var/jb/tmp/auth-selftest.log", "a");
     if (!fp) fp = stderr;
     fprintf(fp, "[selftest] start pid=%d\n", getpid());

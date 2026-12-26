@@ -2,6 +2,13 @@
 
 `dev.idroid.ext.appleauth` is an out-of-tree rootless Sileo `.deb` package for **iDroid** (`iOS 27.2.1` / `24B156`, `iPhone14,7` on arm64 Android) providing standalone Apple Account, iCloud (with 2FA & on-device Absinthe/NAC), and App Store compatibility without SEP, `fairplayd.H2`, or a tethered Mac.
 
+This fork targets **rootless vphone with ElleKit**. `build.sh` deliberately does
+not build/package the upstream `TweakInject.dylib`; its source is retained only
+for upstream reference. Do not overwrite ElleKit's loader. Startup resource
+management is shared in `src/daemon_runtime.h`, and `scripts/test_vphone_package.py`
+checks the real built archive. `idroid-auth-selftest --health-only` prints status
+codes only; never publish the original selftest's response bodies or guest logs.
+
 ## Non-Negotiable Invariants
 
 1. **Out-of-tree & clean-room hygiene**: Keep this repo strictly independent of `tiann/iDroid`. Never commit Apple binaries or bundle them into the `.deb` (`AppleAccount_26A434` is extracted on demand on device and SHA-256 verified).

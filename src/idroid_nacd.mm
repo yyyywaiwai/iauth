@@ -14,6 +14,7 @@
 
 #import <CommonCrypto/CommonDigest.h>
 #import <Foundation/Foundation.h>
+#include "daemon_runtime.h"
 
 #include "assets/dyld_export.h"
 #include "assets/sap_archive.h"
@@ -1437,6 +1438,9 @@ int main(int argc, char** argv) {
     log_open();
     logf("START  idroid-nacd v%s pid=%d state=%s port=%u (Unicorn ARM64)",
          IDROID_PKG_VERSION, getpid(), state_dir.c_str(), port);
+    if (idroid_set_memory_limit_mb(256) != 0) {
+      logf("WARN   setting 256 MiB task memory limit failed errno=%d", errno);
+    }
 
     http::set_client(std::make_shared<IosUrlSessionHttpClient>());
 

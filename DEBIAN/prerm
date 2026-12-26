@@ -1,0 +1,11 @@
+#!/var/jb/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+
+case "$1" in
+  remove|upgrade|deconfigure)
+    for name in anisetted nacd; do
+      /var/jb/bin/launchctl unload "/var/jb/Library/LaunchDaemons/dev.idroid.ext.$name.plist" 2>/dev/null || true
+    done
+    ;;
+esac
