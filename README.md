@@ -20,6 +20,21 @@ The signing/provisioning implementations are unchanged. The upstream custom
 loader's interpositions are not moved into ElleKit or into system libraries.
 No Apple binaries, account data, profiles, or diagnostic logs are distributed.
 
+## Current sign-in limitation
+
+On the tested **vphone 3.4.6 / iPadOS 27.0.1 (24A446)** guest, this revision fixes
+installation and daemon stability, but **Settings sign-in still fails** with
+"Verification Failed / An unknown error occurred". The same error was observed
+with the Settings-side AuthCompat filter temporarily disabled; that comparison
+change was reverted and is not part of this package.
+
+Native `akd` reported `AKAnisetteError -8001 / -8025` with underlying
+`AKUnderlyingADIErrors -45017`. These are observed diagnostics, not a confirmed
+complete explanation of the sign-in failure. AuthCompat is loaded in Settings,
+but not in stock `akd`. This matches the shipped vphone build's
+[app/bootstrap-only TweakLoader gate](https://github.com/Lakr233/vphone-cli/blob/97ab31508c0459eac1fa8fc67902be8fda889954/VPhoneGuestComponents/SystemHook/SystemHook-vphone.c#L370-L415).
+No changes to native authentication verification or the vphone core are included.
+
 ## Build
 
 Requires macOS, Xcode's iOS SDK, CMake, Git, curl, and Python 3:
